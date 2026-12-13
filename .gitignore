@@ -12,6 +12,4 @@ results/runs/*/model.pt
 logs/
 _backup/
 
-# slide tools
-deck/*.py
-deck/template/
+deck/

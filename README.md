@@ -6,8 +6,6 @@ Classify photos of trash into 6 classes (cardboard, glass, metal, paper, plastic
 Main model is a ResNet-18 pretrained on ImageNet that we fine tune. Baselines are a small CNN trained from scratch
 and HOG + SVM. We also tested everything on photos from another dataset (Kaggle garbage classification).
 
-Slides and talk script are in `deck/`.
-
 ## Results
 
 Test set is 378 TrashNet photos, CNN numbers are the mean of 3 seeds.
