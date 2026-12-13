@@ -1,0 +1,23 @@
+{
+  "n_mapped": 6288,
+  "n_removed_trashnet_overlap": 2359,
+  "n_kept": 3929,
+  "kept_per_class": {
+    "glass": 1542,
+    "cardboard": 488,
+    "metal": 359,
+    "paper": 456,
+    "plastic": 387,
+    "trash": 697
+  },
+  "removed_per_class": {
+    "glass": 474,
+    "cardboard": 403,
+    "metal": 410,
+    "paper": 594,
+    "plastic": 478
+  },
+  "removed_512x384": 2359,
+  "kept_512x384": 0,
+  "rule": "max thumbnail correlation with any TrashNet photo >= 0.95"
+}

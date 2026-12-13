@@ -1,0 +1,17 @@
+__pycache__/
+.DS_Store
+
+# datasets (download them, see README), keep only our split files
+data/*
+!data/splits.json
+!data/kaggle_xd.json
+
+# model weights are too big
+results/runs/*/model.pt
+
+logs/
+_backup/
+
+# tools we used to make the slides
+deck/*.py
+deck/template/

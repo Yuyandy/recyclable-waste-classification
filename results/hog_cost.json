@@ -1,0 +1,14 @@
+{
+  "hog": {
+    "fit_seconds": 24.590837750118226,
+    "cpu_ms_per_image": 10.59845881536603,
+    "n_support_vectors": 3472,
+    "dims": 5940
+  },
+  "hog_color": {
+    "fit_seconds": 25.153941583354026,
+    "cpu_ms_per_image": 11.618916876614094,
+    "n_support_vectors": 3466,
+    "dims": 6068
+  }
+}

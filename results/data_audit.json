@@ -1,0 +1,83 @@
+{
+  "n_images_raw": 2527,
+  "n_images_used": 2521,
+  "rule": "dHash 16x16 <= 12 bits and pixel corr >= 0.96",
+  "label_conflicts": [
+    [
+      "glass/glass115.jpg",
+      "metal/metal91.jpg"
+    ],
+    [
+      "glass/glass176.jpg",
+      "plastic/plastic152.jpg"
+    ],
+    [
+      "glass/glass389.jpg",
+      "plastic/plastic332.jpg"
+    ]
+  ],
+  "near_duplicate_pairs": [
+    {
+      "a": "cardboard/cardboard386.jpg",
+      "b": "cardboard/cardboard72.jpg",
+      "bits": 7,
+      "corr": 0.962
+    },
+    {
+      "a": "paper/paper101.jpg",
+      "b": "paper/paper108.jpg",
+      "bits": 5,
+      "corr": 0.989
+    },
+    {
+      "a": "paper/paper180.jpg",
+      "b": "paper/paper284.jpg",
+      "bits": 5,
+      "corr": 0.991
+    },
+    {
+      "a": "paper/paper2.jpg",
+      "b": "paper/paper40.jpg",
+      "bits": 12,
+      "corr": 0.97
+    },
+    {
+      "a": "paper/paper246.jpg",
+      "b": "paper/paper349.jpg",
+      "bits": 11,
+      "corr": 0.993
+    },
+    {
+      "a": "paper/paper305.jpg",
+      "b": "paper/paper308.jpg",
+      "bits": 8,
+      "corr": 0.984
+    }
+  ],
+  "split_counts": {
+    "train": {
+      "cardboard": 282,
+      "glass": 349,
+      "metal": 286,
+      "paper": 416,
+      "plastic": 336,
+      "trash": 96
+    },
+    "val": {
+      "cardboard": 61,
+      "glass": 74,
+      "metal": 62,
+      "paper": 89,
+      "plastic": 72,
+      "trash": 20
+    },
+    "test": {
+      "cardboard": 60,
+      "glass": 75,
+      "metal": 61,
+      "paper": 89,
+      "plastic": 72,
+      "trash": 21
+    }
+  }
+}

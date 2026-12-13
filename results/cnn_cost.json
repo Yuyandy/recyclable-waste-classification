@@ -1,0 +1,12 @@
+{
+  "resnet18": {
+    "params": 11179590,
+    "size_mb": 44.71836,
+    "cpu_ms_per_image": 24.901167023926973
+  },
+  "smallcnn": {
+    "params": 1174758,
+    "size_mb": 4.699032,
+    "cpu_ms_per_image": 36.31183411926031
+  }
+}
