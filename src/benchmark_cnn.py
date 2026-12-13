@@ -1,4 +1,4 @@
-# CNN speed on CPU: jpg file -> prediction, 1 thread, 1 image at a time
+# cnn speed test on cpu (1 thread, 1 image at a time)
 import statistics
 import time
 
@@ -24,20 +24,20 @@ def latency_ms(model, rel_paths):
             x = tf(torch.from_numpy(arr).permute(2, 0, 1)).unsqueeze(0)
             model(x).argmax(1)
             times.append(1000 * (time.perf_counter() - t0))
-    return statistics.median(times[5:])  # skip the first few (warm up)
+    return statistics.median(times[5:])  # skip warmup
 
 
 def main():
     torch.set_num_threads(1)
     paths = [p for p, _ in load_splits()["test"][:N_IMAGES]]
     out = {}
-    # speed does not depend on the weights, so no need to load a checkpoint
+    # weights don't matter for speed
     for name, arch in [("resnet18", "resnet18_scratch"), ("smallcnn", "smallcnn")]:
         model = build_model(arch, len(CLASSES)).eval()
         ms = latency_ms(model, paths)
         params = count_params(model)
         out[name] = {"params": params, "size_mb": params * 4 / 1e6, "cpu_ms_per_image": ms}
-        print(f"{name}: {params / 1e6:.2f}M params, {ms:.1f} ms per image")
+        print(f"{name} {params / 1e6:.2f}M params  {ms:.1f}ms/img")
     save_json(out, RESULTS_DIR / "cnn_cost.json")
 
 

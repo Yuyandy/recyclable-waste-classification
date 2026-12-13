@@ -1,5 +1,5 @@
-# second test set: Kaggle "Garbage Classification" (12 classes) mapped to our 6 classes
-# the Kaggle set contains copies of TrashNet photos, we remove every photo that matches one
+# kaggle garbage dataset (12 classes) -> our 6 classes
+# it has trashnet photos in it so we remove those
 import argparse
 from collections import Counter
 
@@ -10,7 +10,7 @@ from common import CLASSES, DATA_DIR, RESULTS_DIR, ROOT, list_images, save_json
 
 KAGGLE_DIR = ROOT / "data" / "kaggle_raw" / "garbage_classification"
 KAGGLE_SPLIT = ROOT / "data" / "kaggle_xd.json"
-# battery, biological, clothes, shoes are not used
+# battery, biological, clothes, shoes not used
 CLASS_MAP = {
     "brown-glass": "glass", "cardboard": "cardboard", "green-glass": "glass", "metal": "metal",
     "paper": "paper", "plastic": "plastic", "trash": "trash", "white-glass": "glass",
@@ -20,7 +20,7 @@ THUMB = (64, 48)
 
 
 def thumbs(paths):
-    # small grayscale thumbnails, zero mean and unit length so dot product = correlation
+    # normalized thumbnails, dot product = correlation
     rows = []
     for p in paths:
         with Image.open(p) as im:
@@ -41,13 +41,13 @@ def kaggle_items():
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--inspect", action="store_true", help="only print the correlation numbers")
+    parser.add_argument("--inspect", action="store_true", help="just print stats")
     args = parser.parse_args()
 
     items = kaggle_items()
     k_thumbs = thumbs([KAGGLE_DIR / p for p, _ in items])
     t_thumbs = thumbs([DATA_DIR / p for p, _ in list_images()])
-    best = np.max(k_thumbs @ t_thumbs.T, axis=1)  # best match with any TrashNet photo
+    best = np.max(k_thumbs @ t_thumbs.T, axis=1)  # best match in trashnet
 
     is_512 = []
     for p, _ in items:

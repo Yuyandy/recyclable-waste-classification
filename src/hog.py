@@ -1,4 +1,4 @@
-# HOG features (Dalal & Triggs 2005) implemented with numpy
+# hog features in numpy (Dalal & Triggs 2005)
 import numpy as np
 
 ORIENTATIONS = 9
@@ -28,7 +28,7 @@ def cell_histograms(gray, orientations=ORIENTATIONS, cell=CELL):
     magnitude = magnitude[:ny * cell, :nx * cell]
     angle = angle[:ny * cell, :nx * cell]
 
-    # each pixel votes into the 2 nearest bins (bin centers 10, 30, ..., 170)
+    # vote into the 2 closest bins (centers 10, 30, ..., 170)
     pos = angle / (180.0 / orientations) - 0.5
     lo = np.floor(pos).astype(int)
     w_hi = pos - lo

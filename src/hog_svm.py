@@ -1,5 +1,5 @@
-# baseline: HOG features + RBF SVM
-# hog = HOG only, hog_color = HOG + HSV color histogram
+# hog + svm baseline
+# hog_color also adds a hsv color histogram
 import argparse
 import time
 
@@ -46,7 +46,7 @@ def extract(items, variant, flip=False, root=DATA_DIR):
 
 
 def train_data(splits, variant):
-    # train set + horizontally flipped copy
+    # train + flipped train
     y = np.array([lbl for _, lbl in splits["train"]])
     x, ms = extract(splits["train"], variant)
     x_flip, _ = extract(splits["train"], variant, flip=True)
@@ -54,7 +54,7 @@ def train_data(splits, variant):
 
 
 def fit_selected(variant, splits):
-    # refit with the C and gamma that hog_svm.py picked on the val set
+    # refit with the best C and gamma from the grid search
     cfg = load_json(RESULTS_DIR / "hog_svm" / variant / "metrics.json")
     x_fit, y_fit, _ = train_data(splits, variant)
     scaler = StandardScaler().fit(x_fit)
@@ -76,7 +76,7 @@ def main():
     x_fit, y_fit, feat_ms = train_data(splits, args.variant)
     x_val, _ = extract(splits["val"], args.variant)
     x_test, _ = extract(splits["test"], args.variant)
-    print(f"{args.variant}: {x_fit.shape[1]} features, {feat_ms:.1f} ms per image")
+    print(f"{args.variant} {x_fit.shape[1]} features  {feat_ms:.1f}ms/img")
 
     scaler = StandardScaler().fit(x_fit)
     xs_fit = scaler.transform(x_fit)
@@ -84,7 +84,7 @@ def main():
     xs_test = scaler.transform(x_test)
     base_gamma = 1.0 / (xs_fit.shape[1] * xs_fit.var())  # same as sklearn gamma="scale"
 
-    # grid search on the val set
+    # grid search on val
     search = []
     best = None
     for c in C_GRID:
@@ -95,7 +95,7 @@ def main():
             fit_s = time.perf_counter() - t0
             f1 = classification_metrics(y_val, clf.predict(xs_val))["macro_f1"]
             search.append({"C": c, "gamma_x": g, "val_macro_f1": f1, "fit_seconds": fit_s})
-            print(f"C={c} gamma x{g}  val F1 {f1:.3f}  ({fit_s:.1f}s)")
+            print(f"C={c} g={g} val f1 {f1:.3f} {fit_s:.1f}s")
             if best is None or f1 > best[0]:
                 best = (f1, clf, c, g, fit_s)
 
@@ -104,7 +104,7 @@ def main():
     preds = clf.predict(xs_test)
     pred_ms = 1000 * (time.perf_counter() - t0) / len(xs_test)
     test = classification_metrics(y_test, preds)
-    print(f"best C={c} gamma x{g}  test acc {test['accuracy']:.4f}  macro F1 {test['macro_f1']:.4f}")
+    print(f"best C={c} g={g} test acc {test['accuracy']:.4f} f1 {test['macro_f1']:.4f}")
 
     out = RESULTS_DIR / "hog_svm" / args.variant
     save_json({"variant": args.variant, "dims": int(x_fit.shape[1]), "C": c, "gamma_x": g,

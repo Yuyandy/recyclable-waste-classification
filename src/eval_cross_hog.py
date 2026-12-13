@@ -1,4 +1,4 @@
-# test both HOG + SVM models on the Kaggle photos
+# hog + svm on the kaggle photos
 import numpy as np
 
 from common import RESULTS_DIR, classification_metrics, load_json, load_splits, save_json
@@ -17,7 +17,7 @@ def main():
         metrics = classification_metrics(labels, preds)
         save_json({"run": f"hog_{variant}", "n": len(items), "test": metrics, "preds": preds.tolist()},
                   RESULTS_DIR / "cross" / f"hog_{variant}.json")
-        print(f"{variant} acc {metrics['accuracy']:.3f}  macro F1 {metrics['macro_f1']:.3f}")
+        print(f"{variant} acc {metrics['accuracy']:.3f}  f1 {metrics['macro_f1']:.3f}")
 
 
 if __name__ == "__main__":

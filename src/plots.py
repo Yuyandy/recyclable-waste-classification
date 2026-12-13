@@ -1,4 +1,4 @@
-# make the image figures for the slides (grad-cam, HOG steps, example photos)
+# figures for the slides
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -13,7 +13,7 @@ from kaggle_data import KAGGLE_DIR
 
 DARK = "#12312A"
 HOG_EXAMPLE = "glass/glass290.jpg"
-CONFLICT_EXAMPLES = ["glass/glass115.jpg", "metal/metal91.jpg"]  # same photo in two classes
+CONFLICT_EXAMPLES = ["glass/glass115.jpg", "metal/metal91.jpg"]  # same photo, 2 labels
 KAGGLE_EXAMPLES = ["trash/trash303.jpg", "trash/trash417.jpg"]  # face mask, toothbrushes
 
 
@@ -43,7 +43,7 @@ def gradcam_figures():
 
 
 def hog_glyph(hist, path, cell_px=24):
-    # draw each cell's histogram as lines along the edge direction (90 deg from the gradient)
+    # draw histograms as lines along the edges (90 deg from gradient)
     ny, nx, nb = hist.shape
     h = np.sqrt(np.clip(hist / np.percentile(hist, 99), 0, 1))
     segs = []
@@ -83,7 +83,7 @@ def hog_figures():
 
 
 def class_photos():
-    # one photo per class (the grad-cam ones) + the duplicate with two labels
+    # example photo per class + the duplicate
     data = np.load(RESULTS_DIR / "gradcam_examples.npz")
     out = FIG_DIR / "classes"
     out.mkdir(parents=True, exist_ok=True)
@@ -102,7 +102,7 @@ def crop_4x3(im):
     if w * 3 >= h * 4:
         nw = h * 4 // 3
         return im.crop(((w - nw) // 2, 0, (w - nw) // 2 + nw, h))
-    # taller than 4:3 -> put it on a white background
+    # too tall -> white background
     canvas = Image.new("RGB", (h * 4 // 3, h), "white")
     canvas.paste(im, ((canvas.width - w) // 2, 0))
     return canvas

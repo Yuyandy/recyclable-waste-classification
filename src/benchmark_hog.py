@@ -1,5 +1,5 @@
-# HOG + SVM speed on CPU, same way as benchmark_cnn.py
-# run with OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+# hog + svm speed test on cpu
+# use OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 for 1 thread
 import statistics
 import time
 
@@ -29,7 +29,7 @@ def main():
         ms = statistics.median(times[5:])
         out[variant] = {"fit_seconds": fit_s, "cpu_ms_per_image": ms,
                         "n_support_vectors": int(clf.n_support_.sum()), "dims": int(scaler.n_features_in_)}
-        print(f"{variant}: fit {fit_s:.1f}s, {ms:.1f} ms per image, {out[variant]['n_support_vectors']} SVs")
+        print(f"{variant} fit {fit_s:.1f}s  {ms:.1f}ms/img  SVs {out[variant]['n_support_vectors']}")
     save_json(out, RESULTS_DIR / "hog_cost.json")
 
 

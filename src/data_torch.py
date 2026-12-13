@@ -14,7 +14,7 @@ WORKERS = 4
 
 
 def load_tensors(split, size=CACHE_SIZE):
-    # decode every jpg once and cache it as a uint8 tensor (much faster epochs)
+    # cache decoded images so epochs are faster
     items = load_splits()[split]
     paths = [p for p, _ in items]
     cache = CACHE_DIR / f"{split}_{size}.pt"
@@ -85,6 +85,6 @@ def make_loaders(batch_size, seed):
 
 
 def class_weights(labels, n_classes):
-    # inverse frequency, all ones if the classes were balanced
+    # inverse class frequency
     counts = torch.bincount(labels, minlength=n_classes).float()
     return counts.sum() / (n_classes * counts)

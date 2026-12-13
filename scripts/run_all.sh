@@ -1,5 +1,5 @@
 #!/bin/bash
-# full pipeline, run from the project root: bash scripts/run_all.sh
+# runs everything
 set -e
 cd "$(dirname "$0")/../src"
 

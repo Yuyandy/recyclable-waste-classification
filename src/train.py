@@ -1,6 +1,6 @@
-# train one CNN and test it
-# resnet18: stage 1 only trains the new fc layer, stage 2 fine-tunes everything
-# example: python train.py --model resnet18 --seed 0
+# train + test one cnn
+# resnet18: first only the fc layer, then fine tune all layers
+# python train.py --model resnet18 --seed 0
 import argparse
 import copy
 import time
@@ -44,7 +44,7 @@ def evaluate(model, split, device):
 def train_epoch(model, loader, device, criterion, optimizer, scheduler, frozen):
     model.train()
     if frozen:
-        model.eval()  # keep the imagenet batchnorm stats when the backbone is frozen
+        model.eval()  # frozen backbone -> keep imagenet bn stats
     total = 0.0
     n = 0
     for x, y in loader:
@@ -72,9 +72,9 @@ def run_stage(name, model, data, device, criterion, params, lr, epochs, wd, froz
         history.append({"stage": name, "epoch": epoch, "train_loss": train_loss,
                         "val_loss": val["loss"], "val_acc": val["accuracy"],
                         "val_macro_f1": val["macro_f1"], "seconds": time.time() - t0})
-        print(f"{name} ep {epoch}  train loss {train_loss:.3f}  val acc {val['accuracy']:.3f}"
-              f"  F1 {val['macro_f1']:.3f}  ({time.time() - t0:.1f}s)")
-        # keep the epoch with the best val macro F1
+        print(f"{name} ep {epoch} loss {train_loss:.3f} val acc {val['accuracy']:.3f}"
+              f" f1 {val['macro_f1']:.3f} {time.time() - t0:.1f}s")
+        # save best epoch (val f1)
         if val["macro_f1"] > best_f1:
             best_f1, best_state, best_epoch = val["macro_f1"], copy.deepcopy(model.state_dict()), epoch
     model.load_state_dict(best_state)
@@ -117,7 +117,7 @@ def main():
 
     t_start = time.time()
     if args.model == "resnet18":
-        # stage 1: freeze backbone, train fc only
+        # stage 1: only fc
         for p in model.parameters():
             p.requires_grad = False
         for p in model.fc.parameters():
@@ -127,7 +127,7 @@ def main():
         probe, _, _ = evaluate(model, data["test"], device)
         result["linear_probe_test"] = probe
         print(f"linear probe test acc {probe['accuracy']:.3f}")
-        # stage 2: fine-tune all layers
+        # stage 2: everything
         for p in model.parameters():
             p.requires_grad = True
         best_f1, best_epoch = run_stage("finetune", model, data, device, criterion, model.parameters(),
@@ -141,7 +141,7 @@ def main():
 
     test, preds, probs = evaluate(model, data["test"], device)
     result["test"] = test
-    print(f"[{tag}] TEST acc {test['accuracy']:.4f} macro F1 {test['macro_f1']:.4f}"
+    print(f"[{tag}] test acc {test['accuracy']:.4f} f1 {test['macro_f1']:.4f}"
           f" trash recall {test['per_class']['trash']['recall']:.3f} (train {result['train_seconds']:.0f}s)")
 
     save_json(result, out_dir / "metrics.json")

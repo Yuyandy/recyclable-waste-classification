@@ -1,4 +1,4 @@
-# collect all results into results/summary.json
+# put everything into results/summary.json
 import numpy as np
 
 from common import CLASSES, RESULTS_DIR, load_json, save_json
@@ -32,7 +32,7 @@ def summarize_test(tests):
 
 
 def acc_without(confusion, cls):
-    # accuracy on the photos whose true class is not cls
+    # acc without the photos of class cls
     cm = np.asarray(confusion)
     keep = [i for i, c in enumerate(CLASSES) if c != cls]
     return float(cm[keep, keep].sum() / cm[keep].sum())

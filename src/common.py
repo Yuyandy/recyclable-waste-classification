@@ -26,7 +26,7 @@ def list_images(data_dir=DATA_DIR):
 
 
 def stratified_group_split(labels, groups, fractions=(0.7, 0.15, 0.15), seed=42):
-    # split each class 70/15/15, images in the same group (near duplicates) go to the same split
+    # 70/15/15 per class, near duplicates stay in the same split
     labels = np.asarray(labels)
     groups = np.asarray(groups)
     rng = np.random.default_rng(seed)

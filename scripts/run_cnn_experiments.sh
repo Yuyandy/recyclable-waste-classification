@@ -1,5 +1,5 @@
 #!/bin/bash
-# train all CNN runs one after another
+# all cnn runs
 cd "$(dirname "$0")/../src"
 
 for s in 0 1 2; do python train.py --model resnet18 --seed $s --epochs 25 --head-epochs 5; done

@@ -1,4 +1,4 @@
-# test every trained CNN on the Kaggle photos -> results/cross/<run>.json
+# run all trained cnns on the kaggle photos
 import numpy as np
 import torch
 from PIL import Image
@@ -58,13 +58,13 @@ def main():
     for run_dir in sorted((RESULTS_DIR / "runs").iterdir()):
         out = OUT_DIR / f"{run_dir.name}.json"
         if out.exists() or not (run_dir / "model.pt").exists():
-            continue  # already done
+            continue  # skip if done
         model = build_model(model_name(run_dir.name), len(CLASSES))
         model.load_state_dict(torch.load(run_dir / "model.pt", map_location="cpu"))
         preds, _ = predict(model.to(device), loader, device)
         metrics = classification_metrics(labels.numpy(), preds)
         save_json({"run": run_dir.name, "n": len(paths), "test": metrics, "preds": preds.tolist()}, out)
-        print(f"{run_dir.name:24s} acc {metrics['accuracy']:.3f}  macro F1 {metrics['macro_f1']:.3f}")
+        print(f"{run_dir.name} acc {metrics['accuracy']:.3f}  f1 {metrics['macro_f1']:.3f}")
 
 
 if __name__ == "__main__":

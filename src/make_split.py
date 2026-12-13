@@ -1,4 +1,4 @@
-# check TrashNet for duplicate photos and make the train/val/test split
+# find duplicates in trashnet + make the split
 import hashlib
 
 import numpy as np
@@ -45,7 +45,7 @@ def group_ids(n, pairs):
 
 
 def find_duplicates(paths):
-    # candidates: dhash differs in <= DUP_BITS bits, then check the pixel correlation
+    # dhash to find candidates, then check pixel correlation
     h = np.stack([dhash(p) for p in paths]).astype(np.int32)
     dist = h.sum(1)[:, None] + h.sum(1)[None, :] - 2 * h @ h.T
     np.fill_diagonal(dist, 10000)
@@ -62,7 +62,7 @@ def main():
     all_paths = [DATA_DIR / p for p, _ in all_items]
     all_labels = [y for _, y in all_items]
 
-    # same file in two different classes -> drop all copies
+    # same file in 2 classes -> drop all copies
     by_md5 = {}
     for i, p in enumerate(all_paths):
         by_md5.setdefault(md5(p), []).append(i)
