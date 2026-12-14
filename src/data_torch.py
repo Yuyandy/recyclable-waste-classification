@@ -4,7 +4,8 @@ from PIL import Image
 from torch.utils.data import DataLoader, Dataset
 from torchvision.transforms import v2
 
-from common import CACHE_DIR, DATA_DIR, SPLIT_NAMES, load_splits
+from common import CACHE_DIR, DATA_DIR, SPLIT_NAMES, load_json, load_splits
+from kaggle_data import KAGGLE_DIR, KAGGLE_SPLIT, MIX_SPLIT
 
 CACHE_SIZE = 256
 INPUT_SIZE = 224
@@ -32,6 +33,32 @@ def load_tensors(split, size=CACHE_SIZE):
     cache.parent.mkdir(parents=True, exist_ok=True)
     torch.save({"images": images.contiguous(), "labels": labels, "paths": paths}, cache)
     return images, labels, paths
+
+
+def kaggle_tensors():
+    items = load_json(KAGGLE_SPLIT)["items"]
+    paths = [p for p, _ in items]
+    cache = CACHE_DIR / f"kaggle_xd_{CACHE_SIZE}.pt"
+    if cache.exists():
+        blob = torch.load(cache)
+        if blob["paths"] == paths:
+            return blob["images"], blob["labels"], paths
+
+    arrays = []
+    for rel in paths:
+        with Image.open(KAGGLE_DIR / rel) as im:
+            arrays.append(np.asarray(im.convert("RGB").resize((CACHE_SIZE, CACHE_SIZE), Image.BILINEAR)))
+    images = torch.from_numpy(np.stack(arrays)).permute(0, 3, 1, 2).contiguous()
+    labels = torch.tensor([int(y) for _, y in items], dtype=torch.long)
+    torch.save({"images": images, "labels": labels, "paths": paths}, cache)
+    return images, labels, paths
+
+
+def kaggle_part(name):
+    # "train" (10%) or "test" (90%) part of the kaggle photos
+    images, labels, paths = kaggle_tensors()
+    idx = load_json(MIX_SPLIT)[name]
+    return images[idx], labels[idx], [paths[i] for i in idx]
 
 
 def train_transform():
@@ -67,11 +94,15 @@ class ImageData(Dataset):
         return self.transform(self.images[i]), self.labels[i]
 
 
-def make_loaders(batch_size, seed):
+def make_loaders(batch_size, seed, extra_train=None):
     data = {}
     for split in SPLIT_NAMES:
         images, labels, paths = load_tensors(split)
         if split == "train":
+            if extra_train is not None:
+                images = torch.cat([images, extra_train[0]])
+                labels = torch.cat([labels, extra_train[1]])
+                paths = paths + extra_train[2]
             ds = ImageData(images, labels, train_transform())
             loader = DataLoader(ds, batch_size=batch_size, shuffle=True,
                                 generator=torch.Generator().manual_seed(seed),

@@ -4,7 +4,8 @@ EE P 596 final project, Yuyan Ding and Mingzhen Cai
 
 Classify photos of trash into 6 classes (cardboard, glass, metal, paper, plastic, trash) using the TrashNet dataset.
 Main model is a ResNet-18 pretrained on ImageNet that we fine tune. Baselines are a small CNN trained from scratch
-and HOG + SVM. We also tested everything on photos from another dataset (Kaggle garbage classification).
+and HOG + SVM. We also tested everything on photos from another dataset (Kaggle garbage classification),
+and tried putting a few of those photos into training.
 
 ## Results
 
@@ -23,6 +24,20 @@ Test set is 378 TrashNet photos, CNN numbers are the mean of 3 seeds.
 Kaggle: always guessing glass gives 39%. Without the trash class ResNet-18 gets 68%
 (Kaggle trash is masks and toothbrushes, TrashNet trash is mostly wrappers).
 
+### Kaggle with 10% of it in training
+
+We put 394 Kaggle photos (10%, same class mix) into training and tested on the other 3535.
+Same training as before, 3 seeds, best epoch still picked on TrashNet val.
+
+| model | Kaggle acc (3535 photos) | Kaggle trash recall | TrashNet acc |
+|---|---|---|---|
+| ResNet-18, TrashNet only | 56.9 ± 2.2 | 3.2 | 93.8 ± 0.6 |
+| ResNet-18, + 10% Kaggle | 91.6 ± 0.6 | 93.3 | 93.8 ± 0.8 |
+
+Not from duplicates: on the 3046 test photos with thumbnail correlation < 0.8 to every training photo it is
+still 91.3%. Train and test here come from the same dataset, so this says a few photos from the new source
+fix most of the drop, not that the model works on any new photos.
+
 Speed on 1 CPU thread: ResNet-18 25 ms per photo, HOG + color + SVM 12 ms.
 
 ## Run it
@@ -39,6 +54,7 @@ Data is not in the repo:
 Everything: `bash scripts/run_all.sh` (CNN training took about 1.5 h on an M4 Pro)
 
 One run: `cd src && python train.py --model resnet18 --seed 0 --epochs 25`
+(add `--kaggle-mix` for the 10% Kaggle version, after `python kaggle_mix.py --split`)
 
 Tests: `python -m unittest discover -s tests`
 
@@ -57,6 +73,7 @@ src/
   kaggle_data.py     kaggle test set, removes photos that are also in trashnet
   eval_cross.py      cnns on the kaggle photos
   eval_cross_hog.py  hog + svm on the kaggle photos
+  kaggle_mix.py      10% kaggle into training, test on the rest
   benchmark_cnn.py   cnn speed
   benchmark_hog.py   hog + svm speed
   aggregate.py       all results -> results/summary.json

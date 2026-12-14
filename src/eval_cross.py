@@ -1,12 +1,9 @@
 # run all trained cnns on the kaggle photos
-import numpy as np
 import torch
-from PIL import Image
 from torch.utils.data import DataLoader, Dataset
 
-from common import CACHE_DIR, CLASSES, RESULTS_DIR, classification_metrics, load_json, save_json
-from data_torch import CACHE_SIZE, eval_transform
-from kaggle_data import KAGGLE_DIR, KAGGLE_SPLIT
+from common import CLASSES, RESULTS_DIR, classification_metrics, save_json
+from data_torch import eval_transform, kaggle_tensors
 from models import build_model
 from train import pick_device, predict
 
@@ -18,25 +15,6 @@ def model_name(run_name):
         if run_name.startswith(name):
             return name
     raise ValueError("unknown run " + run_name)
-
-
-def kaggle_tensors():
-    items = load_json(KAGGLE_SPLIT)["items"]
-    paths = [p for p, _ in items]
-    cache = CACHE_DIR / f"kaggle_xd_{CACHE_SIZE}.pt"
-    if cache.exists():
-        blob = torch.load(cache)
-        if blob["paths"] == paths:
-            return blob["images"], blob["labels"], paths
-
-    arrays = []
-    for rel in paths:
-        with Image.open(KAGGLE_DIR / rel) as im:
-            arrays.append(np.asarray(im.convert("RGB").resize((CACHE_SIZE, CACHE_SIZE), Image.BILINEAR)))
-    images = torch.from_numpy(np.stack(arrays)).permute(0, 3, 1, 2).contiguous()
-    labels = torch.tensor([int(y) for _, y in items], dtype=torch.long)
-    torch.save({"images": images, "labels": labels, "paths": paths}, cache)
-    return images, labels, paths
 
 
 class EvalData(Dataset):

@@ -10,7 +10,8 @@ import torch
 from torch import nn
 
 from common import CLASSES, RESULTS_DIR, classification_metrics, save_json
-from data_torch import class_weights, make_loaders
+from data_torch import class_weights, kaggle_part, make_loaders
+from kaggle_data import MIX_DIR
 from models import build_model, count_params
 
 
@@ -92,6 +93,7 @@ def main():
     parser.add_argument("--batch-size", type=int, default=32)
     parser.add_argument("--unweighted", action="store_true")
     parser.add_argument("--tag", default=None)
+    parser.add_argument("--kaggle-mix", action="store_true", help="add the 10%% kaggle photos to train")
     args = parser.parse_args()
 
     torch.manual_seed(args.seed)
@@ -99,11 +101,17 @@ def main():
     device = pick_device()
     if args.tag:
         tag = args.tag
+    elif args.kaggle_mix:
+        tag = f"{args.model}_mix_s{args.seed}"
     else:
         tag = f"{args.model}_{'unw' if args.unweighted else 'wce'}_s{args.seed}"
     out_dir = RESULTS_DIR / "runs" / tag
 
-    data = make_loaders(args.batch_size, args.seed)
+    extra = None
+    if args.kaggle_mix:
+        extra = kaggle_part("train")
+        out_dir = MIX_DIR / "runs" / tag  # keep out of results/runs
+    data = make_loaders(args.batch_size, args.seed, extra)
     n_cls = len(CLASSES)
     if args.unweighted:
         weights = None

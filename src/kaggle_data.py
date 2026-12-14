@@ -10,6 +10,8 @@ from common import CLASSES, DATA_DIR, RESULTS_DIR, ROOT, list_images, save_json
 
 KAGGLE_DIR = ROOT / "data" / "kaggle_raw" / "garbage_classification"
 KAGGLE_SPLIT = ROOT / "data" / "kaggle_xd.json"
+MIX_SPLIT = ROOT / "data" / "kaggle_mix.json"  # 10% train / 90% test
+MIX_DIR = RESULTS_DIR / "kaggle_mix"
 # battery, biological, clothes, shoes not used
 CLASS_MAP = {
     "brown-glass": "glass", "cardboard": "cardboard", "green-glass": "glass", "metal": "metal",

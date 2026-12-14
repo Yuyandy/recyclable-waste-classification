@@ -5,9 +5,10 @@ __pycache__/
 data/*
 !data/splits.json
 !data/kaggle_xd.json
+!data/kaggle_mix.json
 
 # weights too big
-results/runs/*/model.pt
+results/**/model.pt
 
 logs/
 _backup/
