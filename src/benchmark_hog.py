@@ -1,5 +1,3 @@
-# hog + svm speed test on cpu
-# use OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 for 1 thread
 import statistics
 import time
 

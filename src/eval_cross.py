@@ -1,4 +1,3 @@
-# run all trained cnns on the kaggle photos
 import torch
 from torch.utils.data import DataLoader, Dataset
 
@@ -36,7 +35,7 @@ def main():
     for run_dir in sorted((RESULTS_DIR / "runs").iterdir()):
         out = OUT_DIR / f"{run_dir.name}.json"
         if out.exists() or not (run_dir / "model.pt").exists():
-            continue  # skip if done
+            continue
         model = build_model(model_name(run_dir.name), len(CLASSES))
         model.load_state_dict(torch.load(run_dir / "model.pt", map_location="cpu"))
         preds, _ = predict(model.to(device), loader, device)

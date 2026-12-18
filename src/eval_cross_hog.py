@@ -1,4 +1,3 @@
-# hog + svm on the kaggle photos
 import numpy as np
 
 from utils import RESULTS_DIR, classification_metrics, load_json, load_splits, save_json

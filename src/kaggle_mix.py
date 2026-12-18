@@ -1,7 +1,3 @@
-# extra experiment: put 10% of the kaggle photos into training, test on the other 90%
-# python kaggle_mix.py --split   -> data/kaggle_mix.json
-# python train.py --model resnet18 --seed 0 --epochs 25 --kaggle-mix
-# python kaggle_mix.py --eval    -> old vs new models on the same 90%
 import argparse
 
 import numpy as np
@@ -17,8 +13,8 @@ from model import build_model
 from train import pick_device, predict
 
 GROUPS = {
-    "resnet18_wce": RESULTS_DIR / "runs",  # trashnet only
-    "resnet18_mix": MIX_DIR / "runs",  # trashnet + 10% kaggle
+    "resnet18_wce": RESULTS_DIR / "runs",
+    "resnet18_mix": MIX_DIR / "runs",
 }
 
 
@@ -38,7 +34,6 @@ def make_split(frac, seed):
 
 
 def train_similarity():
-    # each test photo vs its closest kaggle train photo (thumbnail correlation)
     items = load_json(KAGGLE_SPLIT)["items"]
     sp = load_json(MIX_SPLIT)
     th = thumbs([KAGGLE_DIR / p for p, _ in items])
@@ -50,7 +45,7 @@ def run_eval():
     images, labels, _ = kaggle_part("test")
     y = labels.numpy()
     loader = DataLoader(EvalData(images), batch_size=64, shuffle=False)
-    far = train_similarity() < 0.8  # test photos that dont look like any train photo
+    far = train_similarity() < 0.8
     out = {"n_kaggle_test": len(y), "n_far_from_train": int(far.sum())}
     for group, runs_dir in GROUPS.items():
         rows = []

@@ -1,6 +1,3 @@
-# train + test one cnn
-# resnet18: first only the fc layer, then fine tune all layers
-# python train.py --model resnet18 --seed 0
 import argparse
 import copy
 import time
@@ -47,7 +44,7 @@ def evaluate(model, split, device):
 def train_epoch(model, loader, device, criterion, optimizer, scheduler, frozen):
     model.train()
     if frozen:
-        model.eval()  # frozen backbone -> keep imagenet bn stats
+        model.eval()
     total = 0.0
     n = 0
     for x, y in loader:
@@ -77,7 +74,6 @@ def run_stage(name, model, data, device, criterion, params, lr, epochs, wd, froz
                         "val_macro_f1": val["macro_f1"], "seconds": time.time() - t0})
         print(f"{name} ep {epoch} loss {train_loss:.3f} val acc {val['accuracy']:.3f}"
               f" f1 {val['macro_f1']:.3f} {time.time() - t0:.1f}s")
-        # save best epoch (val f1)
         if val["macro_f1"] > best_f1:
             best_f1, best_state, best_epoch = val["macro_f1"], copy.deepcopy(model.state_dict()), epoch
     model.load_state_dict(best_state)
@@ -115,7 +111,7 @@ def main():
     extra = None
     if args.kaggle_mix:
         extra = kaggle_part("train")
-        out_dir = MIX_DIR / "runs" / tag  # keep out of results/runs
+        out_dir = MIX_DIR / "runs" / tag
     data = make_loaders(args.batch_size, args.seed, extra)
     n_cls = len(CLASSES)
     if args.unweighted:
@@ -130,7 +126,6 @@ def main():
 
     t_start = time.time()
     if args.model == "resnet18":
-        # stage 1: only fc
         for p in model.parameters():
             p.requires_grad = False
         for p in model.fc.parameters():
@@ -140,7 +135,6 @@ def main():
         probe, _, _ = evaluate(model, data["test"], device)
         result["linear_probe_test"] = probe
         print(f"linear probe test acc {probe['accuracy']:.3f}")
-        # stage 2: everything
         for p in model.parameters():
             p.requires_grad = True
         best_f1, best_epoch = run_stage("finetune", model, data, device, criterion, model.parameters(),

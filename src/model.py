@@ -58,9 +58,7 @@ def count_params(model):
 
 
 def load_trained(path, name="resnet18", num_classes=6, device="cpu"):
-    # weights saved by train.py with torch.save(model.state_dict(), ...)
     if name == "resnet18":
-        # no imagenet download needed, the saved weights replace them
         model = build_resnet18(num_classes, pretrained=False)
     else:
         model = build_model(name, num_classes)
@@ -70,7 +68,6 @@ def load_trained(path, name="resnet18", num_classes=6, device="cpu"):
 
 
 def preprocess(path):
-    # same as evaluation in training: 256x256 resize, then 224, imagenet normalization
     with Image.open(path) as im:
         arr = np.array(im.convert("RGB").resize((CACHE_SIZE, CACHE_SIZE), Image.BILINEAR))
     x = torch.from_numpy(arr).permute(2, 0, 1).contiguous()
@@ -81,6 +78,5 @@ def preprocess(path):
 
 @torch.no_grad()
 def predict_files(model, paths, device="cpu"):
-    # returns class probabilities, one row per photo
     x = torch.stack([preprocess(p) for p in paths]).to(device)
     return torch.softmax(model(x), dim=1).cpu().numpy()

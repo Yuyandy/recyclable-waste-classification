@@ -1,4 +1,3 @@
-# put everything into results/summary.json
 import numpy as np
 
 from utils import CLASSES, RESULTS_DIR, load_json, save_json
@@ -32,14 +31,12 @@ def summarize_test(tests):
 
 
 def acc_without(confusion, cls):
-    # acc without the photos of class cls
     cm = np.asarray(confusion)
     keep = [i for i, c in enumerate(CLASSES) if c != cls]
     return float(cm[keep, keep].sum() / cm[keep].sum())
 
 
 def run_group(run_name):
-    # resnet18_wce_s0 -> resnet18_wce, hog_hog_color -> hog_color
     if run_name.startswith("hog_"):
         return run_name[len("hog_"):]
     return run_name.rsplit("_s", 1)[0]

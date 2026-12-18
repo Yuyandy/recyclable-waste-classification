@@ -14,13 +14,13 @@ from pathlib import Path
 
 import matplotlib
 matplotlib.use("Agg")
-import matplotlib.pyplot as plt  # noqa: E402
-from PIL import Image  # noqa: E402
+import matplotlib.pyplot as plt
+from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
-from model import load_trained, predict_files  # noqa: E402
-from utils import CLASSES  # noqa: E402
+from model import load_trained, predict_files
+from utils import CLASSES
 
 SAMPLES = ROOT / "demo" / "samples"
 OUT_DIR = ROOT / "results" / "demo"

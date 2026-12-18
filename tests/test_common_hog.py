@@ -14,7 +14,6 @@ class SplitTests(unittest.TestCase):
     def setUp(self):
         self.labels = np.repeat(np.arange(3), [100, 60, 20]).tolist()
         self.groups = list(range(len(self.labels)))
-        # 5 duplicate pairs in class 0
         for k in range(5):
             self.groups[2 * k + 1] = self.groups[2 * k]
 
@@ -71,7 +70,6 @@ class HogTests(unittest.TestCase):
         self.assertTrue(np.allclose(angle[:, 15:17], 0.0))
         hist = cell_histograms(img)
         votes = hist.sum(axis=(0, 1))
-        # 0 deg is between bin 8 (170) and bin 0 (10)
         self.assertAlmostEqual(votes[0] + votes[8], votes.sum())
 
     def test_horizontal_edge_votes_for_ninety_degrees(self):

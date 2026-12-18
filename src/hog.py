@@ -1,4 +1,3 @@
-# hog features in numpy (Dalal & Triggs 2005)
 import numpy as np
 
 from config import HOG_BLOCK as BLOCK, HOG_CELL as CELL, HOG_ORIENTATIONS as ORIENTATIONS
@@ -26,7 +25,6 @@ def cell_histograms(gray, orientations=ORIENTATIONS, cell=CELL):
     magnitude = magnitude[:ny * cell, :nx * cell]
     angle = angle[:ny * cell, :nx * cell]
 
-    # vote into the 2 closest bins (centers 10, 30, ..., 170)
     pos = angle / (180.0 / orientations) - 0.5
     lo = np.floor(pos).astype(int)
     w_hi = pos - lo
@@ -53,7 +51,6 @@ def block_normalize(hist, block=BLOCK):
         for j in range(block):
             parts.append(hist[i:i + by, j:j + bx])
     v = np.stack(parts, axis=2).reshape(by * bx, block * block * nb)
-    # L2-Hys
     v = v / np.sqrt((v ** 2).sum(axis=1, keepdims=True) + EPS ** 2)
     v = np.minimum(v, CLIP)
     v = v / np.sqrt((v ** 2).sum(axis=1, keepdims=True) + EPS ** 2)

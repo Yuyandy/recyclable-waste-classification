@@ -1,5 +1,3 @@
-# grad-cam on resnet18 layer4
-# saves examples to results/gradcam_examples.npz (plots.py draws them)
 import argparse
 
 import numpy as np
@@ -39,7 +37,6 @@ class GradCAM:
 
 
 def select_examples(preds, n_fail):
-    # best correct one per class + top mistakes
     labels = np.asarray(preds["labels"])
     pred = np.asarray(preds["preds"])
     conf = np.asarray(preds["probs"]).max(axis=1)
@@ -51,7 +48,7 @@ def select_examples(preds, n_fail):
     seen = set()
     for i in wrong[np.argsort(-conf[wrong])]:
         pair = (labels[i], pred[i])
-        if pair not in seen:  # one per (true, pred) pair
+        if pair not in seen:
             seen.add(pair)
             chosen.append(int(i))
         if len(chosen) == len(CLASSES) + n_fail:

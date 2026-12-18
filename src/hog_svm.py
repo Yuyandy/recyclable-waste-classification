@@ -1,5 +1,3 @@
-# hog + svm baseline
-# hog_color also adds a hsv color histogram
 import argparse
 import time
 
@@ -44,7 +42,6 @@ def extract(items, variant, flip=False, root=DATA_DIR):
 
 
 def train_data(splits, variant):
-    # train + flipped train
     y = np.array([lbl for _, lbl in splits["train"]])
     x, ms = extract(splits["train"], variant)
     x_flip, _ = extract(splits["train"], variant, flip=True)
@@ -52,7 +49,6 @@ def train_data(splits, variant):
 
 
 def fit_selected(variant, splits):
-    # refit with the best C and gamma from the grid search
     cfg = load_json(RESULTS_DIR / "hog_svm" / variant / "metrics.json")
     x_fit, y_fit, _ = train_data(splits, variant)
     scaler = StandardScaler().fit(x_fit)
@@ -80,9 +76,8 @@ def main():
     xs_fit = scaler.transform(x_fit)
     xs_val = scaler.transform(x_val)
     xs_test = scaler.transform(x_test)
-    base_gamma = 1.0 / (xs_fit.shape[1] * xs_fit.var())  # same as sklearn gamma="scale"
+    base_gamma = 1.0 / (xs_fit.shape[1] * xs_fit.var())
 
-    # grid search on val
     search = []
     best = None
     for c in C_GRID:

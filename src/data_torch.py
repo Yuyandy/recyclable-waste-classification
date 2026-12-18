@@ -12,7 +12,6 @@ WORKERS = 4
 
 
 def load_tensors(split, size=CACHE_SIZE):
-    # cache decoded images so epochs are faster
     items = load_splits()[split]
     paths = [p for p, _ in items]
     cache = CACHE_DIR / f"{split}_{size}.pt"
@@ -52,7 +51,6 @@ def kaggle_tensors():
 
 
 def kaggle_part(name):
-    # "train" (10%) or "test" (90%) part of the kaggle photos
     images, labels, paths = kaggle_tensors()
     idx = load_json(MIX_SPLIT)[name]
     return images[idx], labels[idx], [paths[i] for i in idx]
@@ -113,6 +111,5 @@ def make_loaders(batch_size, seed, extra_train=None):
 
 
 def class_weights(labels, n_classes):
-    # inverse class frequency
     counts = torch.bincount(labels, minlength=n_classes).float()
     return counts.sum() / (n_classes * counts)
