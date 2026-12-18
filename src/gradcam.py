@@ -6,9 +6,9 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 
-from common import CLASSES, RESULTS_DIR, load_json
+from utils import CLASSES, RESULTS_DIR, load_json
 from data_torch import INPUT_SIZE, eval_transform, load_tensors
-from models import build_resnet18
+from model import build_resnet18
 
 
 class GradCAM:

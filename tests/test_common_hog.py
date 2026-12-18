@@ -6,7 +6,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from common import classification_metrics, confusion_matrix, stratified_group_split
+from utils import classification_metrics, confusion_matrix, stratified_group_split
 from hog import cell_histograms, descriptor_length, gradients, hog_descriptor
 
 

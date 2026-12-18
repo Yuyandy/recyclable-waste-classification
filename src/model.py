@@ -1,5 +1,11 @@
+import numpy as np
+import torch
+from PIL import Image
 from torch import nn
 from torchvision.models import ResNet18_Weights, resnet18
+from torchvision.transforms import v2
+
+from config import CACHE_SIZE, INPUT_SIZE, MEAN, STD
 
 
 def build_resnet18(num_classes, pretrained=True):
@@ -49,3 +55,32 @@ def build_model(name, num_classes):
 
 def count_params(model):
     return sum(p.numel() for p in model.parameters())
+
+
+def load_trained(path, name="resnet18", num_classes=6, device="cpu"):
+    # weights saved by train.py with torch.save(model.state_dict(), ...)
+    if name == "resnet18":
+        # no imagenet download needed, the saved weights replace them
+        model = build_resnet18(num_classes, pretrained=False)
+    else:
+        model = build_model(name, num_classes)
+    state = torch.load(path, map_location=device, weights_only=True)
+    model.load_state_dict(state)
+    return model.to(device).eval()
+
+
+def preprocess(path):
+    # same as evaluation in training: 256x256 resize, then 224, imagenet normalization
+    with Image.open(path) as im:
+        arr = np.array(im.convert("RGB").resize((CACHE_SIZE, CACHE_SIZE), Image.BILINEAR))
+    x = torch.from_numpy(arr).permute(2, 0, 1).contiguous()
+    tf = v2.Compose([v2.Resize(INPUT_SIZE, antialias=True), v2.ToDtype(torch.float32, scale=True),
+                     v2.Normalize(MEAN, STD)])
+    return tf(x)
+
+
+@torch.no_grad()
+def predict_files(model, paths, device="cpu"):
+    # returns class probabilities, one row per photo
+    x = torch.stack([preprocess(p) for p in paths]).to(device)
+    return torch.softmax(model(x), dim=1).cpu().numpy()

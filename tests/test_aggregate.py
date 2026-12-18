@@ -5,7 +5,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from aggregate import acc_without, run_group
-from common import CLASSES
+from utils import CLASSES
 
 
 def make_cm(rows):

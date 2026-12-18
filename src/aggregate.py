@@ -1,7 +1,7 @@
 # put everything into results/summary.json
 import numpy as np
 
-from common import CLASSES, RESULTS_DIR, load_json, save_json
+from utils import CLASSES, RESULTS_DIR, load_json, save_json
 
 GROUPS = {
     "resnet18_wce": "ResNet-18 fine-tuned",

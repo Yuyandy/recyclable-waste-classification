@@ -6,9 +6,9 @@ import numpy as np
 import torch
 from PIL import Image
 
-from common import CLASSES, DATA_DIR, RESULTS_DIR, load_splits, save_json
+from utils import CLASSES, DATA_DIR, RESULTS_DIR, load_splits, save_json
 from data_torch import INPUT_SIZE, eval_transform
-from models import build_model, count_params
+from model import build_model, count_params
 
 N_IMAGES = 100
 

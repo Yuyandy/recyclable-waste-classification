@@ -1,9 +1,7 @@
 # hog features in numpy (Dalal & Triggs 2005)
 import numpy as np
 
-ORIENTATIONS = 9
-CELL = 8
-BLOCK = 2
+from config import HOG_BLOCK as BLOCK, HOG_CELL as CELL, HOG_ORIENTATIONS as ORIENTATIONS
 EPS = 1e-5
 CLIP = 0.2
 

@@ -9,11 +9,11 @@ import torch
 from torch.utils.data import DataLoader
 
 from aggregate import acc_without, summarize
-from common import CLASSES, RESULTS_DIR, classification_metrics, load_json, save_json
+from utils import CLASSES, RESULTS_DIR, classification_metrics, load_json, save_json
 from data_torch import kaggle_part
 from eval_cross import EvalData
 from kaggle_data import KAGGLE_DIR, KAGGLE_SPLIT, MIX_DIR, MIX_SPLIT, thumbs
-from models import build_model
+from model import build_model
 from train import pick_device, predict
 
 GROUPS = {

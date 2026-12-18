@@ -4,13 +4,10 @@ from PIL import Image
 from torch.utils.data import DataLoader, Dataset
 from torchvision.transforms import v2
 
-from common import CACHE_DIR, DATA_DIR, SPLIT_NAMES, load_json, load_splits
+from utils import CACHE_DIR, DATA_DIR, SPLIT_NAMES, load_json, load_splits
 from kaggle_data import KAGGLE_DIR, KAGGLE_SPLIT, MIX_SPLIT
 
-CACHE_SIZE = 256
-INPUT_SIZE = 224
-MEAN = (0.485, 0.456, 0.406)
-STD = (0.229, 0.224, 0.225)
+from config import CACHE_SIZE, CROP_SCALE, INPUT_SIZE, JITTER, MEAN, ROTATION_DEG, STD
 WORKERS = 4
 
 
@@ -63,11 +60,11 @@ def kaggle_part(name):
 
 def train_transform():
     return v2.Compose([
-        v2.RandomResizedCrop(INPUT_SIZE, scale=(0.5, 1.0), antialias=True),
+        v2.RandomResizedCrop(INPUT_SIZE, scale=CROP_SCALE, antialias=True),
         v2.RandomHorizontalFlip(),
         v2.RandomVerticalFlip(),
-        v2.RandomRotation(15, fill=200),
-        v2.ColorJitter(brightness=0.2, contrast=0.2, saturation=0.2, hue=0.02),
+        v2.RandomRotation(ROTATION_DEG, fill=200),
+        v2.ColorJitter(**JITTER),
         v2.ToDtype(torch.float32, scale=True),
         v2.Normalize(MEAN, STD),
     ])

@@ -1,0 +1,13 @@
+file,predicted,confidence,true_label,p_cardboard,p_glass,p_metal,p_paper,p_plastic,p_trash
+cardboard_1.jpg,cardboard,0.997,cardboard,0.997,0.001,0.000,0.000,0.001,0.000
+cardboard_2.jpg,cardboard,1.000,cardboard,1.000,0.000,0.000,0.000,0.000,0.000
+glass_1.jpg,glass,1.000,glass,0.000,1.000,0.000,0.000,0.000,0.000
+glass_2.jpg,glass,1.000,glass,0.000,1.000,0.000,0.000,0.000,0.000
+metal_1.jpg,metal,0.872,metal,0.009,0.114,0.872,0.000,0.003,0.003
+metal_2.jpg,metal,0.996,metal,0.000,0.002,0.996,0.001,0.000,0.001
+paper_1.jpg,paper,0.993,paper,0.001,0.000,0.002,0.993,0.000,0.003
+paper_2.jpg,paper,0.991,paper,0.000,0.000,0.004,0.991,0.001,0.004
+plastic_1.jpg,plastic,1.000,plastic,0.000,0.000,0.000,0.000,1.000,0.000
+plastic_2.jpg,plastic,0.999,plastic,0.000,0.001,0.000,0.000,0.999,0.000
+trash_1.jpg,metal,0.886,trash,0.001,0.000,0.886,0.000,0.097,0.017
+trash_2.jpg,trash,0.989,trash,0.000,0.002,0.004,0.000,0.004,0.989

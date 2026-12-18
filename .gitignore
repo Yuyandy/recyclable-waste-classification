@@ -7,8 +7,10 @@ data/*
 !data/kaggle_xd.json
 !data/kaggle_mix.json
 
-# weights too big
+# weights too big, see the github release
 results/**/model.pt
+checkpoints/*.pt
+checkpoints/*.part
 
 logs/
 _backup/

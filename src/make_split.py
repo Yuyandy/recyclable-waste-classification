@@ -4,7 +4,7 @@ import hashlib
 import numpy as np
 from PIL import Image
 
-from common import CLASSES, DATA_DIR, RESULTS_DIR, SPLIT_FILE, SPLIT_NAMES, list_images, save_json, \
+from utils import CLASSES, DATA_DIR, RESULTS_DIR, SPLIT_FILE, SPLIT_NAMES, list_images, save_json, \
     stratified_group_split
 
 HASH_SIZE = 16

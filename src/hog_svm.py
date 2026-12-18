@@ -8,14 +8,12 @@ from PIL import Image
 from sklearn.preprocessing import StandardScaler
 from sklearn.svm import SVC
 
-from common import DATA_DIR, RESULTS_DIR, classification_metrics, load_json, load_splits, save_json
+from utils import DATA_DIR, RESULTS_DIR, classification_metrics, load_json, load_splits, save_json
 from hog import hog_descriptor
 
-HOG_SIZE = (128, 96)
+from config import HOG_SIZE, SVM_C_GRID as C_GRID, SVM_GAMMA_SCALE as GAMMA_SCALE
 COLOR_SIZE = (64, 48)
 COLOR_BINS = (8, 4, 4)
-C_GRID = [1.0, 3.0, 10.0, 30.0]
-GAMMA_SCALE = [0.5, 1.0, 2.0]
 
 
 def hog_features(im, flip=False):

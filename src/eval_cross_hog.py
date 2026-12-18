@@ -1,7 +1,7 @@
 # hog + svm on the kaggle photos
 import numpy as np
 
-from common import RESULTS_DIR, classification_metrics, load_json, load_splits, save_json
+from utils import RESULTS_DIR, classification_metrics, load_json, load_splits, save_json
 from hog_svm import extract, fit_selected
 from kaggle_data import KAGGLE_DIR, KAGGLE_SPLIT
 

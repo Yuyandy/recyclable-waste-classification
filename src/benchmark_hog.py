@@ -6,7 +6,7 @@ import time
 import numpy as np
 from PIL import Image
 
-from common import DATA_DIR, RESULTS_DIR, load_splits, save_json
+from utils import DATA_DIR, RESULTS_DIR, load_splits, save_json
 from hog_svm import color_features, fit_selected, hog_features
 
 N_IMAGES = 100

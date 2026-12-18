@@ -9,10 +9,12 @@ import numpy as np
 import torch
 from torch import nn
 
-from common import CLASSES, RESULTS_DIR, classification_metrics, save_json
+from utils import CLASSES, RESULTS_DIR, classification_metrics, save_json
 from data_torch import class_weights, kaggle_part, make_loaders
 from kaggle_data import MIX_DIR
-from models import build_model, count_params
+from config import (BATCH_SIZE, FINETUNE_EPOCHS, FINETUNE_LR, HEAD_EPOCHS, HEAD_LR,
+                    SCRATCH_EPOCHS, SCRATCH_LR, WEIGHT_DECAY)
+from model import build_model, count_params
 
 
 def pick_device():
@@ -86,15 +88,18 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--model", default="resnet18", choices=["resnet18", "resnet18_scratch", "smallcnn"])
     parser.add_argument("--seed", type=int, default=0)
-    parser.add_argument("--epochs", type=int, default=20)
-    parser.add_argument("--head-epochs", type=int, default=5)
+    parser.add_argument("--epochs", type=int, default=None,
+                        help=f"default {FINETUNE_EPOCHS} for resnet18, {SCRATCH_EPOCHS} otherwise")
+    parser.add_argument("--head-epochs", type=int, default=HEAD_EPOCHS)
     parser.add_argument("--lr", type=float, default=None)
-    parser.add_argument("--wd", type=float, default=0.01)
-    parser.add_argument("--batch-size", type=int, default=32)
+    parser.add_argument("--wd", type=float, default=WEIGHT_DECAY)
+    parser.add_argument("--batch-size", type=int, default=BATCH_SIZE)
     parser.add_argument("--unweighted", action="store_true")
     parser.add_argument("--tag", default=None)
     parser.add_argument("--kaggle-mix", action="store_true", help="add the 10%% kaggle photos to train")
     args = parser.parse_args()
+    if args.epochs is None:
+        args.epochs = FINETUNE_EPOCHS if args.model == "resnet18" else SCRATCH_EPOCHS
 
     torch.manual_seed(args.seed)
     np.random.seed(args.seed)
@@ -131,7 +136,7 @@ def main():
         for p in model.fc.parameters():
             p.requires_grad = True
         run_stage("head", model, data, device, criterion, model.fc.parameters(),
-                  1e-3, args.head_epochs, args.wd, True, history)
+                  HEAD_LR, args.head_epochs, args.wd, True, history)
         probe, _, _ = evaluate(model, data["test"], device)
         result["linear_probe_test"] = probe
         print(f"linear probe test acc {probe['accuracy']:.3f}")
@@ -139,10 +144,10 @@ def main():
         for p in model.parameters():
             p.requires_grad = True
         best_f1, best_epoch = run_stage("finetune", model, data, device, criterion, model.parameters(),
-                                        args.lr or 1e-4, args.epochs, args.wd, False, history)
+                                        args.lr or FINETUNE_LR, args.epochs, args.wd, False, history)
     else:
         best_f1, best_epoch = run_stage("full", model, data, device, criterion, model.parameters(),
-                                        args.lr or 1e-3, args.epochs, args.wd, False, history)
+                                        args.lr or SCRATCH_LR, args.epochs, args.wd, False, history)
     result["train_seconds"] = time.time() - t_start
     result["best_epoch"] = best_epoch
     result["best_val_macro_f1"] = best_f1

@@ -2,9 +2,9 @@
 import torch
 from torch.utils.data import DataLoader, Dataset
 
-from common import CLASSES, RESULTS_DIR, classification_metrics, save_json
+from utils import CLASSES, RESULTS_DIR, classification_metrics, save_json
 from data_torch import eval_transform, kaggle_tensors
-from models import build_model
+from model import build_model
 from train import pick_device, predict
 
 OUT_DIR = RESULTS_DIR / "cross"

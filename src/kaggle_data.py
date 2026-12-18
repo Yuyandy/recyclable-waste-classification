@@ -6,7 +6,7 @@ from collections import Counter
 import numpy as np
 from PIL import Image
 
-from common import CLASSES, DATA_DIR, RESULTS_DIR, ROOT, list_images, save_json
+from utils import CLASSES, DATA_DIR, RESULTS_DIR, ROOT, list_images, save_json
 
 KAGGLE_DIR = ROOT / "data" / "kaggle_raw" / "garbage_classification"
 KAGGLE_SPLIT = ROOT / "data" / "kaggle_xd.json"

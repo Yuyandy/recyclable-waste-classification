@@ -6,7 +6,7 @@ import numpy as np
 from matplotlib.collections import LineCollection
 from PIL import Image
 
-from common import CLASSES, DATA_DIR, FIG_DIR, RESULTS_DIR
+from utils import CLASSES, DATA_DIR, FIG_DIR, RESULTS_DIR
 from hog import cell_histograms, gradients
 from hog_svm import HOG_SIZE
 from kaggle_data import KAGGLE_DIR

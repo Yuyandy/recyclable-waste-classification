@@ -3,6 +3,8 @@ from pathlib import Path
 
 import numpy as np
 
+from config import SPLIT_FRACTIONS, SPLIT_SEED
+
 ROOT = Path(__file__).resolve().parents[1]
 DATA_DIR = ROOT / "data" / "trashnet_raw" / "dataset-resized"
 SPLIT_FILE = ROOT / "data" / "splits.json"
@@ -25,7 +27,7 @@ def list_images(data_dir=DATA_DIR):
     return items
 
 
-def stratified_group_split(labels, groups, fractions=(0.7, 0.15, 0.15), seed=42):
+def stratified_group_split(labels, groups, fractions=SPLIT_FRACTIONS, seed=SPLIT_SEED):
     # 70/15/15 per class, near duplicates stay in the same split
     labels = np.asarray(labels)
     groups = np.asarray(groups)
